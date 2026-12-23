@@ -466,7 +466,8 @@
         "version_expire": "version expired",
         "version_promote": "version promoted",
         "version_revoke": "version revoked",
-        "credential_state_change": "PIN/PUK state changed"
+        "credential_state_change": "PIN/PUK state changed",
+        "management_state_change": "management state changed"
       }
     },
     "actionCode": "Event code"
@@ -520,6 +521,7 @@
       "csr": "Certificate request"
     },
     "organizationFeatures": {
+      "authenticator_mak": "Management Anchor Keys",
       "authenticators": "Authenticators",
       "operations_dashboard": "Operations dashboard",
       "smime_enroll": "S/MIME enrollment"
@@ -1329,6 +1331,11 @@
       "tasks": "Tasks",
       "dependsOn": "Depends on",
       "error": "Error",
+      "reasonCode": "Reason code",
+      "showReasons": "Show reason codes",
+      "hideReasons": "Hide reason codes",
+      "clearReason": "Clear reason code",
+      "failureCategories": "Failure categories",
       "resultInfo": "Result info"
     },
     "task": {
@@ -1387,6 +1394,7 @@
         "manual": "Manual/raw"
       },
       "failTask": "Task to fail",
+      "makProofRequired": "Completing MAK generation requires a signature from the new key. Automatic execution stops before this task. Use the companion app to generate the key or choose “Fail task” to simulate a failure.",
       "runAll": "Run all",
       "cancelJob": "Cancel job",
       "step": "Step",
@@ -1402,7 +1410,7 @@
       "dependsOn": "Depends on",
       "secretRef": "Secret reference",
       "error": "Error",
-      "errorRequired": "An error is required when failing a task.",
+      "failureReasonRequired": "Enter an error or select a reason code.",
       "resultInfo": "Result info",
       "journal": "Transition journal",
       "emptyJournal": "No transitions have been sent yet.",
@@ -1597,6 +1605,30 @@
       "executionHelp": "The reset creates a server workflow. Execute it with the companion app or open the virtual card executor. Finish the required secret rotation and PIN setup steps.",
       "cancelHelp": "A profile reset can be canceled only before any task starts. After it starts, finish the workflow to settle the card state.",
       "pkcs11Warning": "Reset permanently removes all keys, certificates, and the user PIN in this PKCS#11 profile. The workflow then rotates the SO PIN and sets up a new user PIN. This cannot be undone."
+    },
+    "managementState": {
+      "title": "{{profile}} management anchor key (MAK)",
+      "state": "State",
+      "reason": "Reason",
+      "revision": "MAK revision",
+      "fingerprint": "Fingerprint",
+      "fingerprintHidden": "Hidden for your role",
+      "provisionedAt": "Registered at",
+      "lastObservedAt": "Last observed at",
+      "observedCandidateTask": "Observed key from failed generation task",
+      "states": {
+        "unverified": "Unverified",
+        "consistent": "Consistent",
+        "inconsistent": "Inconsistent"
+      },
+      "reasons": {
+        "not_provisioned": "GoodKey has no registered management anchor key for this profile.",
+        "mak_generation_failed": "The last generation task failed to register a new key.",
+        "mak_registered": "GoodKey registered the management anchor key.",
+        "mak_matched": "The latest observation matched the registered key.",
+        "mak_changed": "The latest observation found a different key.",
+        "mak_missing": "The latest observation found the management anchor key location empty."
+      }
     },
     "management": {
       "title": "Card management",
@@ -1795,6 +1827,7 @@
         "starting": "Starting update",
         "preflight": "Checking the update",
         "processing": "Running on card",
+        "simulating": "Simulating failure",
         "reporting": "Confirming result",
         "confirmed": "Result confirmed",
         "pausing": "Pausing after the current task",
@@ -1805,6 +1838,7 @@
         "canceled": "Update canceled",
         "blocked": "Execution stopped",
         "unavailable": "Unavailable",
+        "completedWithoutMak": "Completed without registering a new MAK",
         "confirmedCount": "{{count}} of {{total}} confirmed",
         "reportingTask": "Sending the result of {{task}} to GoodKey."
       },
@@ -1818,12 +1852,17 @@
       "point": {
         "before": "Before the operation",
         "during": "During the operation",
-        "after": "When reporting the result"
+        "after": "When reporting the result",
+        "report_failure": "Report simulated failure"
       },
       "once": "Once",
       "clearFault": "Clear fault",
       "disconnected": "Card disconnected before the operation",
       "disconnectHelp": "The card disconnects before this task starts. Reconnect the card to continue.",
+      "reportFailureHelp": "This reports a failure to GoodKey and may end the job. The selected task skips the card operation and leaves retry counters unchanged.",
+      "jobReason": "Job reason",
+      "taskReason": "Task reason",
+      "pendingReason": "Saved task reason",
       "pendingAck": "Awaiting GoodKey acknowledgment",
       "local": {
         "completed": "Completed on card",
@@ -1967,6 +2006,8 @@
     "onCard": "On virtual card",
     "scenario": "Scenario",
     "scenarioName": {
+      "deleteCertificate": "Delete slot certificate",
+      "deleteKey": "Delete slot key",
       "key": "Key → CSR → certificate",
       "csr": "Create CSR",
       "certificate": "Create self-signed certificate",
@@ -1987,15 +2028,17 @@
       "pkcs11_importCertificate": "Import certificate (PKCS#11)"
     },
     "scenarioHelp": {
+      "deleteCertificate": "Delete the certificate and preserve the key, public data and CSR.",
+      "deleteKey": "Delete the key, certificate, public data and CSR from the selected slot.",
       "key": "Generate or replace a slot key, create its CSR and install a matching self-signed certificate.",
       "csr": "Use the existing slot key to sign a certificate signing request.",
       "certificate": "Create and install a real X.509 certificate for the existing key. Valid for 365 days.",
       "changePin": "Verify the current PIN, then replace it with a new PIN.",
       "recoverPin": "Verify the PUK to set a new PIN and restore its retry counter.",
       "blockPin": "Exhaust the PIN retry counter. Recovery requires the correct PUK.",
-      "importKey": "Import an unencrypted PKCS#8 key into the selected slot, replacing an existing key and CSR. The certificate remains. The private key stays in browser storage.",
-      "importCertificate": "Install or replace an X.509 certificate. It can be stored independently of a key.",
-      "generateKey": "Generate or replace only the key in the selected slot. An existing certificate remains.",
+      "importKey": "Import an unencrypted PKCS#8 key and clear the previous key, CSR and certificate from the selected slot. The private key stays in browser storage.",
+      "importCertificate": "Install or replace an X.509 certificate whose public key matches the selected slot key.",
+      "generateKey": "Generate a key and clear the previous key, CSR and certificate from the selected slot.",
       "pkcs11_key": "Generate or replace a PKCS#11 slot key, create its CSR and install a matching self-signed certificate.",
       "pkcs11_generateKey": "Generate or replace only the key in the selected PKCS#11 slot. An existing certificate remains.",
       "pkcs11_csr": "Use the existing PKCS#11 slot key to sign a certificate signing request.",
@@ -2060,10 +2103,11 @@
     "progress": {
       "preflight": "Checking the implemented virtual card operations against the saved server workflow.",
       "processing": "Running on the virtual card: {{task}}.",
+      "simulatingFailure": "Simulating an executor failure for {{task}}.",
       "pendingAck": "The local result is saved. Retry sending it without repeating the card operation.",
       "lostAck": "Simulated lost response: the local operation is saved; its server result is pending.",
       "acknowledged": "The server confirmed the virtual card operation.",
-      "acknowledgedFailed": "The server confirmed the failed operation.",
+      "acknowledgedFailed": "The server confirmed the failed task result.",
       "blocked": "The server has no runnable task. Check job dependencies and status."
     },
     "faults": "Simulate a situation",
@@ -2085,7 +2129,7 @@
       "lost_ack": "Apply the operation to the card but hold its completion report. Retry the report without repeating the operation."
     },
     "reconnectHelp": "Connect this card before executing an operation.",
-    "pendingAck": "The card has changed, but a result still needs server confirmation.",
+    "pendingAck": "A task result is saved locally and still needs server confirmation.",
     "retryReport": "Retry report",
     "results": "Card results",
     "history": "Card history",
@@ -2097,6 +2141,9 @@
       "pending_ack": "Awaiting server"
     },
     "task": {
+      "piv_cert_delete": "Delete slot certificate",
+      "piv_mak_generate": "Generate management anchor key (PIV)",
+      "piv_key_delete": "Delete slot key",
       "piv_key_generate": "Generate slot key",
       "piv_csr_create": "Create CSR from slot key",
       "piv_self_signed_cert_create": "Create and install certificate",
@@ -2114,6 +2161,9 @@
       "pkcs11_csr_create": "Create CSR (PKCS#11)",
       "pkcs11_self_signed_cert_create": "Create self-signed certificate (PKCS#11)",
       "pkcs11_cert_import": "Import certificate (PKCS#11)",
+      "pkcs11_cert_delete": "Delete slot certificate (PKCS#11)",
+      "pkcs11_mak_generate": "Generate management anchor key (PKCS#11)",
+      "pkcs11_key_delete": "Delete slot key (PKCS#11)",
       "pkcs11_key_import": "Import key (PKCS#11)",
       "pkcs11_pin_change": "Change PIN (PKCS#11)",
       "pkcs11_pin_recover": "Recover PIN (PKCS#11)",
@@ -2124,6 +2174,8 @@
       "pkcs11_cert_enroll_smime": "Enroll S/MIME certificate (PKCS#11)"
     },
     "error": {
+      "public_key_unavailable": "The slot public key could not be verified against a private key.",
+      "slot_key_inconsistent": "The slot’s public key sources or key material are inconsistent.",
       "pin_required": "Enter the current PIN.",
       "pin_incorrect": "Incorrect PIN. Check the remaining attempts before retrying.",
       "pin_blocked": "PIN is blocked. Recover it with the correct PUK.",
@@ -2134,7 +2186,7 @@
       "touch_timeout": "Touch confirmation timed out. Select normal execution and retry.",
       "empty_slot": "This slot has no key. Generate or import a key first.",
       "slot_occupied": "This job failed because the slot was occupied. New jobs can now replace existing objects.",
-      "certificate_mismatch": "This job failed because the certificate did not match the key. New jobs allow independent certificate imports.",
+      "certificate_mismatch": "The certificate’s public key does not match the slot key.",
       "unsupported_task": "This operation is not implemented by the virtual card.",
       "unsupported_algorithm": "Choose a supported algorithm: P-256, P-384 or RSA 2048.",
       "invalid_parameters": "Check the operation parameters.",
@@ -2167,9 +2219,9 @@
     "reason": {
       "dependency_failed": "A required earlier stage failed.",
       "dependency_canceled": "A required earlier stage was canceled.",
-      "credential_rejected": "The card rejected the supplied credential.",
+      "credential_rejected": "The task reported a rejected credential.",
       "credential_invalid": "The supplied credential has an invalid format.",
-      "device_unavailable": "The virtual card was disconnected.",
+      "device_unavailable": "The task reported that the virtual card was unavailable.",
       "operation_not_supported": "The virtual card does not support this operation.",
       "precondition_failed": "An operation prerequisite was not satisfied.",
       "mutation_failed": "The card operation failed.",
@@ -2177,7 +2229,8 @@
       "execution_failed": "Task execution failed.",
       "internal_error": "GoodKey reported an internal error.",
       "user_canceled": "Canceled by the user.",
-      "operation_aborted": "The operation was aborted."
+      "operation_aborted": "The operation was aborted.",
+      "superseded": "Another job superseded this job."
     },
     "waitingDependencies": "Waiting for earlier stages: {{jobs}}",
     "runnerError": {
@@ -2196,6 +2249,7 @@
       "invalid_response": "GoodKey did not confirm the expected task state. Refresh jobs and review the saved card result before retrying.",
       "invalid_result": "The software operation returned an invalid result. Review the saved card state before starting a new workflow.",
       "credential_required": "Provide the current credentials and new PIN requested by the operation, following the selected model’s requirements. GoodKey API operations resolve administrative secrets from the server.",
+      "failure_reason_required": "Select an executor failure reason before running this task.",
       "card_not_connected": "Reconnect the virtual card before executing this task.",
       "lock_unavailable": "GoodKey jobs and result retries require Web Locks. Open this page in a browser with Web Locks support."
     },
@@ -2283,6 +2337,11 @@
       }
     },
     "objects": {
+      "logicalEmpty": "Logical key deleted. A virtual replacement remains in the slot.",
+      "keyEvidenceUnavailable": "Slot key evidence is incomplete.",
+      "publicKeyMetadata": "Public key source: card metadata",
+      "publicKeyTemplate": "Public key source: stored template",
+      "publicKeyCertificate": "Public key source: verified certificate",
       "title": "Slot objects",
       "key": "Key",
       "certificate": "Certificate",
@@ -2303,7 +2362,7 @@
       "importCertificate": "Import certificate",
       "mismatch": "The certificate belongs to a different key. Replace it before using this key and certificate together.",
       "confirmKeyTitle": "Delete key from slot {{slot}}?",
-      "confirmKeyBody": "The private key, public key and CSR will be removed. The certificate remains.",
+      "confirmKeyBody": "The key, its public data, CSR and certificate will be removed from this slot.",
       "confirmCertificateTitle": "Delete certificate from slot {{slot}}?",
       "confirmCertificateBody": "Only the certificate will be removed. The key and CSR remain.",
       "confirmSlotTitle": "Clear slot {{slot}}?",
@@ -2364,6 +2423,7 @@
       "errorImport": "The import file is invalid: {{reason}}",
       "errorFile": "Could not read the selected file."
     },
+    "replacePivKeyHint": "Generating or importing a PIV key clears the previous key, CSR and certificate from this slot.",
     "replaceKeyHint": "Generating or importing a key replaces its key and CSR. The certificate remains until replaced or deleted.",
     "workspace": {
       "profilesTab": "Card profiles",
@@ -2420,6 +2480,10 @@
     "credentialPattern": "Pattern: {{pattern}}."
   },
   "cardJobs": {
+    "makReplacement": {
+      "piv": "Running this task generates a key in PIV slot 9E and replaces any key already there.",
+      "pkcs11": "Running this task generates a key with PKCS#11 CKA_ID 474b4d414b and replaces any key already at that ID."
+    },
     "create": "Create card job",
     "createJob": "Create job",
     "addTask": "Add operation",
